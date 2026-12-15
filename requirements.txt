@@ -1,0 +1,9 @@
+Django>=5.0,<5.3
+djangorestframework>=3.15
+
+# --- Статика на продакшене (нужно только для хостинга) ---
+whitenoise>=6.6
+gunicorn>=22.0
+
+# --- Настройки ---
+python-dotenv>=1.0
