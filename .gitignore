@@ -1,0 +1,35 @@
+# --- Секреты и локальные настройки ---
+.env
+!.env.example
+
+# --- Виртуальное окружение ---
+.venv/
+venv/
+env/
+
+# --- База данных (создаётся командой migrate) ---
+data/*.db
+data/*.sqlite3
+data/*.db-journal
+!data/.gitkeep
+*.sqlite3
+db.sqlite3
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Django ---
+staticfiles/
+media/
+*.log
+
+# --- Редакторы и ОС ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

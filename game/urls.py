@@ -1,0 +1,13 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("state/", views.state),
+    path("sell/", views.sell),
+    path("purchase/", views.purchase),
+    path("withdraw/", views.withdraw),
+    path("next-day/", views.next_day),
+    path("operations/", views.operations),
+    path("report/", views.report),
+    path("reset/", views.reset),
+]

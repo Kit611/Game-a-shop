@@ -1,0 +1,318 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>От ларька до торговой сети</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<!-- ============ Шапка ============ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand__logo" aria-hidden="true">🏪</span>
+    <div>
+      <h1>От ларька до сети</h1>
+      <p class="brand__sub">День <b id="day">1</b> · <span class="badge" id="stage-badge" data-stage="kiosk">Ларёк</span></p>
+    </div>
+  </div>
+  <div class="topbar__actions">
+    <button class="btn btn--primary" id="btn-next-day">▶ Следующий день</button>
+    <div class="sim">
+      <select id="sim-days" aria-label="Количество дней симуляции">
+        <option value="30">30 дней</option>
+        <option value="90">90 дней</option>
+        <option value="365">365 дней</option>
+      </select>
+      <button class="btn" id="btn-simulate">⏩ Симулировать</button>
+    </div>
+    <button class="btn btn--danger" id="btn-reset">↺ Сброс игры</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============ Показатели ============ -->
+  <section class="kpis" aria-label="Ключевые показатели">
+    <article class="kpi kpi--cash">
+      <span class="kpi__label">Деньги магазина</span>
+      <span class="kpi__value" id="kpi-cash">0 ₽</span>
+    </article>
+    <article class="kpi kpi--wallet">
+      <span class="kpi__label">Деньги игрока</span>
+      <span class="kpi__value" id="kpi-wallet">0 ₽</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi__label">Выручка</span>
+      <span class="kpi__value" id="kpi-revenue">0 ₽</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi__label">Закупки</span>
+      <span class="kpi__value" id="kpi-purchases">0 ₽</span>
+    </article>
+    <article class="kpi kpi--profit">
+      <span class="kpi__label">Прибыль</span>
+      <span class="kpi__value" id="kpi-profit">0 ₽</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi__label">Изъято игроком</span>
+      <span class="kpi__value" id="kpi-withdrawn">0 ₽</span>
+    </article>
+  </section>
+
+  <!-- ============ Сцена мира ============ -->
+  <section class="card scene-card">
+    <div class="card__head">
+      <h2>Ваш магазин</h2>
+      <select id="store-select" aria-label="Выбор точки">
+        <option value="">Ларёк №1</option>
+      </select>
+    </div>
+
+    <div class="scene" id="scene" data-stage="kiosk">
+      <svg viewBox="0 0 640 260" role="img" aria-label="Схема ларька с полками и покупателями" preserveAspectRatio="xMidYMid meet">
+        <!-- небо и земля -->
+        <rect width="640" height="260" class="sc-sky"/>
+        <rect y="205" width="640" height="55" class="sc-ground"/>
+
+        <!-- ЛАРЁК -->
+        <g class="building building--kiosk">
+          <rect x="220" y="85" width="200" height="120" class="sc-wall"/>
+          <path d="M205 85 L235 45 L405 45 L435 85 Z" class="sc-awning"/>
+          <path d="M205 85 h230 v10 h-230 z" class="sc-awning-edge"/>
+          <rect x="245" y="110" width="150" height="55" rx="4" class="sc-window"/>
+          <!-- полки: уровень задаётся CSS-переменной --level (0..1) -->
+          <g class="shelf" style="--level:.8"><rect x="255" y="122" width="30" height="32" class="sc-slot"/><rect x="255" y="122" width="30" height="32" class="sc-fill"/></g>
+          <g class="shelf" style="--level:.5"><rect x="295" y="122" width="30" height="32" class="sc-slot"/><rect x="295" y="122" width="30" height="32" class="sc-fill"/></g>
+          <g class="shelf" style="--level:.2"><rect x="335" y="122" width="30" height="32" class="sc-slot"/><rect x="335" y="122" width="30" height="32" class="sc-fill"/></g>
+          <g class="shelf" style="--level:.65"><rect x="372" y="122" width="14" height="32" class="sc-slot"/><rect x="372" y="122" width="14" height="32" class="sc-fill"/></g>
+          <rect x="235" y="165" width="170" height="12" class="sc-counter"/>
+          <text x="320" y="72" text-anchor="middle" class="sc-sign">ЛАРЁК</text>
+        </g>
+
+        <!-- МАГАЗИН (появляется с этапа «Магазин») -->
+        <g class="building building--shop">
+          <rect x="60" y="100" width="130" height="105" class="sc-wall"/>
+          <rect x="52" y="90" width="146" height="14" class="sc-awning"/>
+          <rect x="78" y="120" width="40" height="50" rx="3" class="sc-window"/>
+          <rect x="132" y="120" width="40" height="50" rx="3" class="sc-window"/>
+          <text x="125" y="84" text-anchor="middle" class="sc-sign sc-sign--sm">МАГАЗИН</text>
+        </g>
+
+        <!-- СЕТЬ (появляется с этапа «Сеть») -->
+        <g class="building building--chain">
+          <rect x="455" y="110" width="125" height="95" class="sc-wall"/>
+          <rect x="447" y="100" width="141" height="14" class="sc-awning"/>
+          <rect x="472" y="128" width="36" height="42" rx="3" class="sc-window"/>
+          <rect x="522" y="128" width="36" height="42" rx="3" class="sc-window"/>
+          <text x="517" y="94" text-anchor="middle" class="sc-sign sc-sign--sm">ТОЧКА №2</text>
+        </g>
+
+        <!-- Покупатели -->
+        <g class="customers" id="customers">
+          <g class="customer customer--1"><circle cx="0" cy="0" r="9"/><rect x="-8" y="9" width="16" height="22" rx="6"/></g>
+          <g class="customer customer--2"><circle cx="0" cy="0" r="9"/><rect x="-8" y="9" width="16" height="22" rx="6"/></g>
+          <g class="customer customer--3"><circle cx="0" cy="0" r="9"/><rect x="-8" y="9" width="16" height="22" rx="6"/></g>
+        </g>
+
+        <!-- Поставщик -->
+        <g class="truck" id="truck">
+          <rect x="0" y="0" width="64" height="34" rx="4" class="sc-truck-body"/>
+          <rect x="64" y="10" width="24" height="24" rx="4" class="sc-truck-cab"/>
+          <circle cx="16" cy="36" r="7" class="sc-wheel"/><circle cx="70" cy="36" r="7" class="sc-wheel"/>
+        </g>
+      </svg>
+    </div>
+
+    <ul class="legend">
+      <li><i class="dot dot--ok"></i> достаточно</li>
+      <li><i class="dot dot--low"></i> мало</li>
+      <li><i class="dot dot--out"></i> нет в наличии</li>
+    </ul>
+  </section>
+
+  <!-- ============ Действия ============ -->
+  <section class="card actions-card">
+    <div class="card__head"><h2>Действия</h2></div>
+
+    <form class="form" id="form-purchase" autocomplete="off">
+      <h3>📦 Принять поставку</h3>
+      <div class="form__row">
+        <select name="product_id" aria-label="Товар"></select>
+        <input type="number" name="qty" min="1" step="1" placeholder="Кол-во" aria-label="Количество">
+      </div>
+      <p class="form__hint" data-hint="purchase">Стоимость: —</p>
+      <button class="btn btn--primary" type="submit">Заказать</button>
+    </form>
+
+    <form class="form" id="form-sell" autocomplete="off">
+      <h3>🛒 Продать вручную</h3>
+      <div class="form__row">
+        <select name="product_id" aria-label="Товар"></select>
+        <input type="number" name="qty" min="1" step="1" placeholder="Кол-во" aria-label="Количество">
+      </div>
+      <p class="form__hint" data-hint="sell">Выручка: —</p>
+      <button class="btn" type="submit">Продать</button>
+    </form>
+
+    <form class="form" id="form-withdraw" autocomplete="off">
+      <h3>💰 Забрать деньги себе</h3>
+      <div class="form__row">
+        <input type="number" name="amount" min="1" step="1" placeholder="Сумма, ₽" aria-label="Сумма">
+      </div>
+      <p class="form__hint">Не входит в расходы магазина — учитывается отдельно.</p>
+      <button class="btn btn--accent" type="submit">Забрать</button>
+    </form>
+  </section>
+
+  <!-- ============ Развитие ============ -->
+  <section class="card stage-card">
+    <div class="card__head"><h2>Развитие бизнеса</h2></div>
+    <ol class="steps" id="steps">
+      <li class="steps__item steps__item--done" data-step="kiosk"><span>1</span> Ларёк</li>
+      <li class="steps__item" data-step="shop"><span>2</span> Магазин</li>
+      <li class="steps__item" data-step="chain"><span>3</span> Сеть</li>
+    </ol>
+
+    <p class="stage-card__goal">До этапа «<b id="next-stage-name">Магазин</b>»:</p>
+    <div class="progress">
+      <div class="progress__label"><span>Выручка</span><span id="pr-revenue-text">0 / 50 000 ₽</span></div>
+      <div class="progress__bar"><div class="progress__fill" id="pr-revenue" style="--p:0%"></div></div>
+    </div>
+    <div class="progress">
+      <div class="progress__label"><span>Продаж</span><span id="pr-sales-text">0 / 100</span></div>
+      <div class="progress__bar"><div class="progress__fill" id="pr-sales" style="--p:0%"></div></div>
+    </div>
+    <p class="stage-card__unlock">Откроется: <span id="unlock-list">больше товаров, автоматизация, аналитика</span></p>
+  </section>
+
+  <!-- ============ Автоматизация ============ -->
+  <section class="card auto-card">
+    <div class="card__head"><h2>Автоматизация</h2></div>
+    <form class="form form--inline" id="form-rule" autocomplete="off">
+      <label>Если остаток товара
+        <select name="product_id"></select>
+      </label>
+      <label>меньше <input type="number" name="min_qty" min="1" value="10"></label>
+      <label>заказать <input type="number" name="order_qty" min="1" value="30"></label>
+      <button class="btn btn--primary" type="submit">Добавить правило</button>
+    </form>
+
+    <h3 class="subhead">Правила</h3>
+    <ul class="list" id="rules-list">
+      <li class="list__empty">Правил пока нет.</li>
+    </ul>
+
+    <h3 class="subhead">Что сделала автоматизация</h3>
+    <ul class="list list--feed" id="auto-feed">
+      <li class="list__empty">Срабатываний пока не было.</li>
+    </ul>
+  </section>
+
+  <!-- ============ Адаптация ============ -->
+  <section class="card adapt-card">
+    <div class="card__head">
+      <h2>Адаптация спроса</h2>
+      <button class="btn btn--small" id="btn-adapt-reset">Сбросить</button>
+    </div>
+    <p class="muted">Спрос на товар подстраивается под продажи за последние 7 дней. Начальный коэффициент — 1.00.</p>
+    <div class="table-wrap">
+      <table class="table table--compact">
+        <thead><tr><th>Товар</th><th class="num">Коэф.</th><th>Почему изменился</th></tr></thead>
+        <tbody id="adapt-body">
+          <tr><td colspan="3" class="muted">Данных пока нет — проведите несколько дней.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ Таблицы ============ -->
+  <section class="card tables-card">
+    <input type="radio" name="tab" id="tab-ops" class="tabs__radio" checked>
+    <input type="radio" name="tab" id="tab-products" class="tabs__radio">
+
+    <div class="tabs__bar">
+      <label for="tab-ops" class="tabs__label">Операции</label>
+      <label for="tab-products" class="tabs__label">Товары</label>
+    </div>
+
+    <!-- Операции -->
+    <div class="tabs__panel tabs__panel--ops">
+      <form class="filters" id="filters" autocomplete="off">
+        <input type="search" name="q" placeholder="Поиск по товару или заметке" aria-label="Поиск">
+        <select name="type" aria-label="Тип операции">
+          <option value="">Все типы</option>
+          <option value="sale">Продажа</option>
+          <option value="purchase">Закупка</option>
+          <option value="auto_order">Автозаказ</option>
+          <option value="withdraw">Изъятие</option>
+          <option value="stage_unlock">Переход на этап</option>
+        </select>
+        <select name="product" aria-label="Товар"><option value="">Все товары</option></select>
+        <input type="number" name="day_from" min="1" placeholder="День от" aria-label="День от">
+        <input type="number" name="day_to" min="1" placeholder="День до" aria-label="День до">
+        <button class="btn btn--small" type="reset">Очистить</button>
+      </form>
+
+      <div class="table-wrap">
+        <table class="table" id="ops-table">
+          <thead>
+            <tr>
+              <th>№</th><th>День</th><th>Тип</th><th>Точка</th><th>Товар</th>
+              <th class="num">Кол-во</th><th class="num">Цена</th>
+              <th class="num">Δ деньги</th><th class="num">Касса после</th>
+              <th class="num">Остаток после</th><th>Заметка</th>
+            </tr>
+          </thead>
+          <tbody id="ops-body">
+            <tr><td colspan="11" class="muted">Операций пока нет.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-foot">
+        <div class="pager">
+          <button class="btn btn--small" id="pg-prev">←</button>
+          <span id="pg-info">Страница 1 из 1</span>
+          <button class="btn btn--small" id="pg-next">→</button>
+        </div>
+        <div class="sum">Итог по фильтру: <b id="filtered-sum">0 ₽</b></div>
+      </div>
+
+      <div class="recon" id="recon">
+        <h3>Сверка с журналом <span class="recon__status" id="recon-status">—</span></h3>
+        <ul class="recon__list" id="recon-list"></ul>
+      </div>
+    </div>
+
+    <!-- Товары -->
+    <div class="tabs__panel tabs__panel--products">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Товар</th><th class="num">Остаток</th>
+              <th class="num">Закупка</th><th class="num">Розница</th><th class="num">Наценка</th>
+            </tr>
+          </thead>
+          <tbody id="products-body">
+            <tr><td colspan="5" class="muted">Нет данных.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Уведомления «что изменилось» -->
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<footer class="footer">
+  <span>Состояние игры хранится в <code>data/game.db</code>. «Сброс игры» возвращает всё к началу.</span>
+</footer>
+
+<script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>
