@@ -66,6 +66,7 @@ class Command(BaseCommand):
                 store, product, rules.START_STOCK_QTY, note="Стартовая закупка",
             )
 
+        store.refresh_from_db()
         self.stdout.write(self.style.SUCCESS(
             f"Готово: товаров {len(products)}, в ларьке {len(kiosk_products)}, "
             f"касса {store.cash} ₽ после стартовой закупки."
