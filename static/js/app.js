@@ -247,8 +247,7 @@
     });
     $("#products-body").innerHTML = rows.length
       ? rows.map((r) => `<tr>
-            <td>${esc(r.name)}</td>
-            <td><span class="state-badge" data-state="${r.state}">${STATE_LABELS[r.state]}</span></td>
+            <td>${esc(r.name)}</td>            <td><span class="state-badge" data-state="${r.state}">${STATE_LABELS[r.state]}</span></td>
             <td class="num ${r.qty === 0 ? "neg" : ""}">${nf.format(r.qty)}</td>
             <td class="num">${money(r.buy_price)}</td>
             <td class="num">${money(r.sell_price)}</td>
@@ -499,8 +498,7 @@
       const input = list.querySelector("form.rule-form input[name=min_qty]");
       if (input) { input.focus(); input.select(); }
       focusEdit = false;
-    }
-    $("#rules-head").textContent = multi && A.rules.length
+    }    $("#rules-head").textContent = multi && A.rules.length
       ? `Правила (полоса слева — выбранная точка «${currentStore().name}»)` : "Правила";
     updateRuleScope();
 
@@ -562,6 +560,73 @@
     const sumEl = $("#filtered-sum");
     sumEl.textContent = `${signed(sum)} ₽`;
     sumEl.className = sum >= 0 ? "pos" : "neg";
+  }
+
+  function reportRow(label, value, strong = false) {
+    return `<div${strong ? ' class="period-report__strong"' : ""}><dt>${esc(label)}</dt><dd>${money(value)}</dd></div>`;
+  }
+
+  function updateReportStoreOptions() {
+    const sel = $("#period-report-form [name=store]");
+    const previous = sel.value;
+    sel.innerHTML = '<option value="">Вся сеть</option>' +
+      S.stores.map((store) => `<option value="${store.id}">${esc(store.name)}</option>`).join("");
+    if ([...sel.options].some((option) => option.value === previous)) sel.value = previous;
+  }
+
+  function preparePeriodReport() {
+    const form = $("#period-report-form");
+    const maxDay = Math.max(1, S?.day || 1);
+    const from = form.elements.day_from;
+    const to = form.elements.day_to;
+    from.max = String(maxDay);
+    to.max = String(maxDay);
+    if (!from.value) from.value = "1";
+    // При каждом открытии предлагаем весь доступный период до текущего игрового дня.
+    to.value = String(maxDay);
+    updateReportStoreOptions();
+  }
+
+  async function loadPeriodReport() {
+    const form = $("#period-report-form");
+    const from = form.elements.day_from;
+    const to = form.elements.day_to;
+    const maxDay = Math.max(1, S.day);
+    from.max = String(maxDay);
+    to.max = String(maxDay);
+    updateReportStoreOptions();
+
+    const dayFrom = Number(from.value);
+    const dayTo = Number(to.value);
+    if (!Number.isInteger(dayFrom) || dayFrom < 1 || dayFrom > maxDay ||
+        !Number.isInteger(dayTo) || dayTo < 1 || dayTo > maxDay || dayFrom > dayTo) {
+      $("#period-report-range").textContent = "Проверьте диапазон: укажите целые игровые дни от 1 до текущего дня, начальный день не может быть позже конечного.";
+      return;
+    }
+
+    const params = new URLSearchParams({ day_from: String(dayFrom), day_to: String(dayTo) });
+    const store = form.elements.store.value;
+    if (store) params.set("store", store);
+    const { report: r } = await api(`/api/report/?${params.toString()}`);
+    const storeName = store ? S.stores.find((item) => String(item.id) === store)?.name || "Выбранная точка" : "Вся сеть";
+
+    $("#period-report-scope").textContent = storeName;
+    $("#period-report-range").textContent = `Игровые дни ${dayFrom}–${dayTo} · ${storeName} · ${nf.format(r.operations)} операций`;
+    $("#period-report-kpis").innerHTML = [
+      reportRow("Выручка", r.revenue),
+      reportRow("Себестоимость проданного", r.cogs),
+      reportRow("Валовая прибыль", r.profit, true),
+    ].join("");
+    $("#period-report-purchases").innerHTML = [
+      reportRow(`Обычные закупки · ${nf.format(r.purchase_operations)} операций`, r.manual_purchases),
+      reportRow(`Автозаказы · ${nf.format(r.auto_order_operations)} операций`, r.auto_orders),
+      reportRow("Всего денежный отток на закупки", r.purchases, true),
+    ].join("");
+    $("#period-report-other").innerHTML = [
+      reportRow("Изъято игроком (не расход)", r.withdrawn),
+      reportRow("Вложения игрока (не выручка)", r.invested),
+      `<div><dt>Продаж</dt><dd>${nf.format(r.sales_operations)} · ${nf.format(r.sold_items)} шт.</dd></div>`,
+    ].join("");
   }
 
   async function loadRecon() {
@@ -665,7 +730,7 @@
       cell("Записано операций", nf.format(s.operations), `продаж: ${nf.format(s.sales_operations)}`),
       cell("Выручка", money(s.revenue)),
       cell("Себестоимость", money(s.cogs)),
-      cell("Прибыль", money(s.profit)),
+      cell("Валовая прибыль", money(s.profit)),
       cell("Продано", `${nf.format(s.sold_items)} шт.`, `упущено спроса: ${nf.format(s.lost_items)} шт.`),
       cell("Автозаказы", `${nf.format(s.auto_orders)} на ${money(s.auto_order_cost)}`,
            `не хватило денег: ${a.no_money || 0}, пропущено: ${a.skipped || 0}`),
@@ -680,8 +745,7 @@
     run(async () => {
       const n = Number($("#sim-days").value);
       const btn = $("#btn-simulate");
-      btn.disabled = true;
-      const progress = toast("Симуляция", [`Считаем ${n} дн. на сервере…`], false, 0);
+      btn.disabled = true;      const progress = toast("Симуляция", [`Считаем ${n} дн. на сервере…`], false, 0);
       let s;
       try {
         ({ summary: s } = await api("/api/simulate/", { method: "POST", body: { days: n } }));
@@ -692,7 +756,7 @@
       renderSimSummary(s);
       announceUnlocks(s.unlocked);
       toast(`Симуляция: ${s.days_done} из ${s.days_requested} дн.`, [
-        `Выручка: ${money(s.revenue)}, прибыль: ${money(s.profit)}`,
+        `Выручка: ${money(s.revenue)}, валовая прибыль: ${money(s.profit)}`,
         `Записано операций: ${nf.format(s.operations)}`,
       ], false, 6500, s.stopped ? "warn" : "");
       if (s.stopped) toast("Симуляция остановлена", [s.stopped.message], false, 12000, "warn");
@@ -869,6 +933,34 @@
       ]);
       await refresh();
     });
+  });
+
+  const reportDialog = $("#period-report-dialog");
+  $("#btn-open-report").addEventListener("click", () => {
+    if (!S) return;
+    preparePeriodReport();
+    if (!reportDialog.open) reportDialog.showModal();
+  });
+  $("#btn-close-report").addEventListener("click", () => reportDialog.close());
+  reportDialog.addEventListener("click", (event) => {
+    // Клик по затемнённой области за пределами карточки закрывает окно.
+    if (event.target === reportDialog) reportDialog.close();
+  });
+
+  $("#period-report-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const from = Number(form.elements.day_from.value);
+    const to = Number(form.elements.day_to.value);
+    if (!Number.isInteger(from) || from < 1 || !Number.isInteger(to) || to < 1) {
+      toast("Некорректный период", ["Укажите целые номера игровых дней, начиная с 1."], true);
+      return;
+    }
+    if (from > to) {
+      toast("Некорректный период", ["Начальный день не может быть позже конечного."], true);
+      return;
+    }
+    run(loadPeriodReport);
   });
 
   // ---------- Интерфейс: выбор точки, подсказки, фильтры, страницы ----------

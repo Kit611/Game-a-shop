@@ -267,26 +267,36 @@ def report(store=None, day_from=None, day_to=None):
         return qs.aggregate(s=Sum(expr))["s"] or 0
 
     sales = ops.filter(type=OpType.SALE)
+    manual_purchases_qs = ops.filter(type=OpType.PURCHASE)
+    auto_orders_qs = ops.filter(type=OpType.AUTO_ORDER)
     revenue = total(sales, "cash_delta")
     cogs = -total(sales, F("qty") * F("unit_cost"))          # qty у продаж отрицательный
-    purchases = -total(ops.filter(type__in=[OpType.PURCHASE, OpType.AUTO_ORDER]), "cash_delta")
+    manual_purchases = -total(manual_purchases_qs, "cash_delta")
+    auto_orders = -total(auto_orders_qs, "cash_delta")
+    purchases = manual_purchases + auto_orders
     withdrawn = -total(ops.filter(type=OpType.WITHDRAW), "cash_delta")
     invested = -total(ops.filter(type=OpType.INVEST), "wallet_delta")
 
     return {
-        "revenue": revenue,                 # выручка
-        "cogs": cogs,                       # себестоимость проданного
-        "profit": revenue - cogs,           # прибыль (пока без аренды и зарплат)
-        "purchases": purchases,             # потрачено на закупки (движение денег)
-        "withdrawn": withdrawn,             # изъято игроком (не расход магазина)
-        "invested": invested,               # вложено игроком в новые точки (не доход магазина)
+        "revenue": revenue,                    # выручка от продаж
+        "cogs": cogs,                          # признанный расход: себестоимость проданного
+        "profit": revenue - cogs,              # валовая прибыль, без постоянных расходов
+        "manual_purchases": manual_purchases,  # денежный отток на обычные закупки
+        "auto_orders": auto_orders,            # денежный отток на автозаказы
+        "purchases": purchases,                # общий денежный отток на закупки/автозаказы
+        "withdrawn": withdrawn,                # изъято игроком (не расход магазина)
+        "invested": invested,                  # вложено игроком (не выручка магазина)
+        "sales_operations": sales.count(),
+        "purchase_operations": manual_purchases_qs.count(),
+        "auto_order_operations": auto_orders_qs.count(),
+        "sold_items": -total(sales, "qty"),
         "operations": ops.count(),
     }
 
 
 # ---------- Этапы развития ----------
 
-GOAL_LABELS = {"revenue": "Выручка", "profit": "Прибыль", "sales": "Продаж"}
+GOAL_LABELS = {"revenue": "Выручка", "profit": "Валовая прибыль", "sales": "Продаж"}
 MONEY_GOALS = {"revenue", "profit"}
 
 

@@ -28,9 +28,72 @@
       </select>
       <button class="btn" id="btn-simulate">⏩ Симулировать</button>
     </div>
+    <button class="btn" type="button" id="btn-open-report">📊 Финансовый отчёт</button>
     <button class="btn btn--danger" id="btn-reset">↺ Сброс игры</button>
   </div>
 </header>
+
+<!-- ============ Модальное окно финансового отчёта ============ -->
+<dialog class="report-dialog" id="period-report-dialog" aria-labelledby="period-report-title">
+  <!-- ============ Финансовый отчёт за период ============ -->
+  <section class="card period-report-card" aria-labelledby="period-report-title">
+    <div class="card__head">
+      <h2 id="period-report-title">Финансовый отчёт за период</h2>
+      <div class="period-report__head-actions">
+        <span class="badge badge--plain" id="period-report-scope">Вся сеть</span>
+        <button class="btn btn--small" type="button" id="btn-close-report">Закрыть</button>
+      </div>
+    </div>
+    <form class="period-report__filters" id="period-report-form" autocomplete="off">
+      <label>С игрового дня
+        <input type="number" name="day_from" min="1" step="1" value="1" required>
+      </label>
+      <label>По игровой день
+        <input type="number" name="day_to" min="1" step="1" required>
+      </label>
+      <label>Область отчёта
+        <select name="store">
+          <option value="">Вся сеть</option>
+        </select>
+      </label>
+      <button class="btn btn--primary" type="submit" id="period-report-submit">Сформировать отчёт</button>
+    </form>
+    <p class="period-report__range muted" id="period-report-range">Укажите диапазон игровых дней.</p>
+
+    <dl class="period-report__kpis" id="period-report-kpis" aria-live="polite">
+      <div><dt>Выручка</dt><dd>—</dd></div>
+      <div><dt>Себестоимость проданного</dt><dd>—</dd></div>
+      <div class="period-report__result"><dt>Валовая прибыль</dt><dd>—</dd></div>
+    </dl>
+
+    <div class="period-report__columns">
+      <div>
+        <h3>Денежные расходы на закупки</h3>
+        <dl class="period-report__rows" id="period-report-purchases">
+          <div><dt>Обычные закупки</dt><dd>—</dd></div>
+          <div><dt>Автозаказы</dt><dd>—</dd></div>
+          <div><dt>Всего закупки и автозаказы</dt><dd>—</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>Отдельные движения денег</h3>
+        <dl class="period-report__rows" id="period-report-other">
+          <div><dt>Изъято игроком</dt><dd>—</dd></div>
+          <div><dt>Вложения игрока</dt><dd>—</dd></div>
+          <div><dt>Операций за период</dt><dd>—</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="period-report__explain">
+      <h3>Как считается результат</h3>
+      <p><b>Валовая прибыль = выручка − себестоимость проданных товаров.</b> В расход результата входит закупочная стоимость только тех товаров, которые были проданы в выбранном периоде.</p>
+      <p>Обычные закупки и автозаказы показываются отдельно как движение денег: часть приобретённого товара может остаться на складе, поэтому вся сумма закупок не списывается в расходы сразу. Это предотвращает двойной учёт себестоимости.</p>
+      <p>Изъятия игрока и вложения в новые точки не являются расходами или выручкой магазина. Аренда, зарплаты, коммунальные платежи, налоги и прочие постоянные расходы в текущей версии игры не учитываются — для них пока нет типов операций.</p>
+    </div>
+  </section>
+</dialog>
+
 
 <main class="layout">
 
@@ -54,7 +117,7 @@
       <span class="kpi__value" id="kpi-purchases">0 ₽</span>
     </article>
     <article class="kpi kpi--profit">
-      <span class="kpi__label">Прибыль</span>
+      <span class="kpi__label">Валовая прибыль</span>
       <span class="kpi__value" id="kpi-profit">0 ₽</span>
     </article>
     <article class="kpi">
@@ -62,6 +125,8 @@
       <span class="kpi__value" id="kpi-withdrawn">0 ₽</span>
     </article>
   </section>
+
+  <!-- Отчёт открывается отдельной кнопкой в шапке. -->
 
   <!-- ============ Сцена мира ============ -->
   <section class="card scene-card">
@@ -251,7 +316,7 @@
     <p class="muted" id="network-note"></p>
     <div class="table-wrap table-wrap--short">
       <table class="table table--compact">
-        <thead><tr><th>Точка</th><th>Этап</th><th class="num">Касса</th><th class="num">На складе</th><th class="num">Выручка</th><th class="num">Прибыль</th><th class="num">С дня</th></tr></thead>
+        <thead><tr><th>Точка</th><th>Этап</th><th class="num">Касса</th><th class="num">На складе</th><th class="num">Выручка</th><th class="num">Валовая прибыль</th><th class="num">С дня</th></tr></thead>
         <tbody id="stores-body"></tbody>
       </table>
     </div>

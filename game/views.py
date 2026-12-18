@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
+from rest_framework.exceptions import ValidationError
 
 from . import engine, rules
 from .models import (
@@ -207,9 +208,32 @@ def operations(request):
 @api_view(["GET"])
 def report(request):
     p = request.query_params
-    store = get_object_or_404(Store, pk=p["store"]) if p.get("store") else None
+
+    def parse_day(name):
+        raw = p.get(name)
+        if raw in (None, ""):
+            return None
+        try:
+            day = int(raw)
+        except (TypeError, ValueError):
+            raise ValidationError({name: "Укажите номер игрового дня целым числом."})
+        if day < 1:
+            raise ValidationError({name: "Номер игрового дня должен быть не меньше 1."})
+        return day
+
+    day_from = parse_day("day_from")
+    day_to = parse_day("day_to")
+    if day_from is not None and day_to is not None and day_from > day_to:
+        raise ValidationError({"day_to": "Конечный день не может быть меньше начального."})
+    game_state = GameState.objects.first()
+    if game_state and day_from is not None and day_from > game_state.day:
+        raise ValidationError({"day_from": f"Игра ещё не дошла до дня {day_from}. Текущий день: {game_state.day}."})
+    if game_state and day_to is not None and day_to > game_state.day:
+        raise ValidationError({"day_to": f"Игра ещё не дошла до дня {day_to}. Текущий день: {game_state.day}."})
+
+    store = get_object_or_404(Store, pk=p["store"], is_active=True) if p.get("store") else None
     return Response({
-        "report": engine.report(store, p.get("day_from"), p.get("day_to")),
+        "report": engine.report(store, day_from, day_to),
         "reconciliation": engine.reconcile(),
     })
 

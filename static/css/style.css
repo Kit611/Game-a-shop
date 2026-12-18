@@ -100,8 +100,8 @@ input, select {
 .kpis        { grid-column: 1 / -1; }
 .scene-card  { grid-column: span 7; }
 .actions-card{ grid-column: span 5; }
-.stage-card  { grid-column: span 4; }
-.auto-card   { grid-column: span 5; }
+.stage-card  { grid-column: span 6; }
+.auto-card   { grid-column: span 6; }
 .adapt-card  { grid-column: 1 / -1; }
 .sim-card    { grid-column: 1 / -1; }
 .tables-card { grid-column: 1 / -1; }
@@ -456,3 +456,83 @@ input, select {
 .state-badge[data-state="low"] { background: #fff4d6; color: #8a5a00; }
 .state-badge[data-state="out"] { background: #fde8ea; color: #a1283a; }
 .products-foot { margin: 8px 0 0; font-size: 13px; }
+
+
+/* ---------- Модальное окно финансового отчёта ---------- */
+.report-dialog {
+  width: min(920px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: transparent;
+  box-shadow: 0 22px 70px rgba(15, 23, 42, .28);
+}
+.report-dialog::backdrop {
+  background: rgba(15, 23, 42, .52);
+  backdrop-filter: blur(3px);
+}
+.report-dialog .period-report-card {
+  grid-column: auto;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  padding: 20px;
+}
+.period-report__head-actions { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- Финансовый отчёт за период ---------- */
+.period-report-card { grid-column: 1 / -1; }
+.period-report__filters {
+  display: grid; grid-template-columns: minmax(110px, 150px) minmax(110px, 150px) minmax(180px, 1fr) auto;
+  gap: 10px; align-items: end; margin: 0 0 8px;
+}
+.period-report__filters label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+.period-report__filters input, .period-report__filters select {
+  min-width: 0; width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px;
+  color: var(--ink); background: var(--surface); font: inherit;
+}
+.period-report__range { margin: 8px 0 12px; font-size: 13px; }
+.period-report__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.period-report__kpis > div {
+  min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2);
+}
+.period-report__kpis dt, .period-report__rows dt { color: var(--muted); font-size: 12px; }
+.period-report__kpis dd { margin: 4px 0 0; font-size: clamp(18px, 2.2vw, 24px); font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.period-report__kpis .period-report__result { border-color: #b9dcc6; background: #edf7f0; }
+.period-report__result dd { color: var(--profit); }
+.period-report__columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
+.period-report__columns h3, .period-report__explain h3 { margin: 0 0 8px; font-size: 14px; }
+.period-report__rows { display: grid; gap: 0; margin: 0; }
+.period-report__rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.period-report__rows dd { margin: 0; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+.period-report__rows .period-report__strong { border-top: 1px solid var(--line); font-weight: 750; }
+.period-report__strong dt, .period-report__strong dd { color: var(--ink); font-weight: 750; }
+.period-report__explain { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.period-report__explain p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.period-report__explain p:first-of-type { color: var(--ink); }
+@media (max-width: 850px) {
+  .period-report__filters { grid-template-columns: 1fr 1fr; }
+  .period-report__filters label:nth-child(3) { grid-column: 1 / -1; }
+  .period-report__filters button { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .period-report__kpis { grid-template-columns: 1fr; }
+  .period-report__columns { grid-template-columns: 1fr; gap: 12px; }
+  .period-report__rows > div { align-items: flex-start; }
+  .period-report__rows dt { flex: 1; }
+  .period-report__rows dd { max-width: 48%; }
+}
+
+@media (max-width: 560px) {
+  .report-dialog {
+    width: calc(100vw - 12px);
+    max-height: calc(100vh - 12px);
+  }
+  .report-dialog .period-report-card { padding: 14px; }
+  .period-report__head-actions { gap: 6px; }
+}

@@ -78,6 +78,33 @@ def test_report_and_reconcile_after_reset(game, client):
     assert client.get("/api/report/").json()["reconciliation"]["ok"]
 
 
+def test_period_report_separates_profit_from_cash_outflows(game, client):
+    store = head()
+    engine.sell(store, prod("Хлеб"), 2)
+    engine.withdraw(store, 100)
+
+    response = client.get("/api/report/?day_from=1&day_to=1").json()["report"]
+    assert response["revenue"] == 80
+    assert response["cogs"] == 50
+    assert response["profit"] == 30
+    assert response["manual_purchases"] == 3100
+    assert response["auto_orders"] == 0
+    assert response["purchases"] == 3100
+    assert response["withdrawn"] == 100
+    assert response["sold_items"] == 2
+    assert response["sales_operations"] == 1
+    assert response["operations"] == 6
+
+
+def test_period_report_validates_day_range(game, client):
+    bad = client.get("/api/report/?day_from=3&day_to=2")
+    assert bad.status_code == 400
+    bad_number = client.get("/api/report/?day_from=abc")
+    assert bad_number.status_code == 400
+    future = client.get("/api/report/?day_to=999")
+    assert future.status_code == 400
+
+
 def test_reset_clears_network_and_debts(game, client):
     force_stage("chain")
     add_capital(20_000)
